@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Prediction</title>
+    <style>
+        /* Basic styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: url("{{ url_for('static', filename='Designer.jpg') }}");
+            background-size: cover;
+            background-position: center;
+        }
+        .weather-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 320px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        form {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 90%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            border:2px solid;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .weather-info {
+            margin-top: 20px;
+        }
+        .weather-info p {
+            font-size: 16px;
+            color: #333;
+            margin: 5px 0;
+        }
+        .error-message {
+            color: red;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-container">
+        <h1>Check Weather</h1>
+        <form id="weatherForm">
+            <input type="text" id="locationInput" placeholder="Enter Location (e.g., Jalgaon)" required>
+            <button type="submit">Get Weather</button>
+        </form>
+        <div id="weatherInfo" class="weather-info"></div>
+    </div>
+
+    <script>
+        const API_KEY = '9c786fd0eea3ae06f306a2fbbb8ebc40';
+
+        document.getElementById('weatherForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const location = document.getElementById('locationInput').value;
+            getWeather(location);
+        });
+
+        async function getWeather(location) {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${location}&units=metric&appid=${API_KEY}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Location not found. Please check the spelling and try again.');
+                    } else {
+                        throw new Error('Unable to fetch weather data at this time. Please try again later.');
+                    }
+                }
+                const data = await response.json();
+                displayWeather(data);
+            } catch (error) {
+                displayError(error.message);
+            }
+        }
+
+        function displayWeather(data) {
+            const weatherInfo = document.getElementById('weatherInfo');
+            weatherInfo.innerHTML = `
+                <p><strong>City:</strong> ${data.name}, ${data.sys.country}</p>
+                <p><strong>Temperature:</strong> ${data.main.temp}°C</p>
+                <p><strong>Description:</strong> ${data.weather[0].description}</p>
+                <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+                <p><strong>Wind Speed:</strong> ${data.wind.speed} m/s</p>
+            `;
+        }
+
+        function displayError(message) {
+            const weatherInfo = document.getElementById('weatherInfo');
+            weatherInfo.innerHTML = `<p class="error-message">${message}</p>`;
+        }
+    </script>
+</body>
+</html>
